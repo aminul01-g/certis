@@ -24,8 +24,16 @@ RUN pip install --upgrade pip uv && \
         "torch==2.6.0" && \
     uv pip install --system .
 
+COPY scripts ./scripts
 COPY artifacts ./artifacts
 COPY results ./results
+
+# A fresh clone has no index (it is gitignored because it is 69 MB of derived
+# data). Build it during the image build so `docker run` works from a clean
+# checkout, not only from the author's working tree.
+RUN if [ ! -f artifacts/index/meta.json ]; then \
+        python -m scripts.build_dataset && python -m scripts.build_index; \
+    fi
 
 # Warm the model cache at build time so the first request is not a 400 MB
 # download, and so a cold container start stays inside a liveness probe.
@@ -39,6 +47,7 @@ PY
 
 ENV CERTIS_HOST=0.0.0.0 \
     CERTIS_PORT=7860 \
+    PYTHONPATH=/app/src \
     CERTIS_DATA_DIR=/app/data \
     CERTIS_ARTIFACTS_DIR=/app/artifacts \
     CERTIS_RESULTS_DIR=/app/results \
