@@ -253,6 +253,7 @@ results/                 metrics.json, RESULTS.md, retrieval ablation
 | [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | ten threats to validity, stated plainly |
 | [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) | components, licences, out-of-scope use |
 | [`docs/DATASET_CARD.md`](docs/DATASET_CARD.md) | pools, provenance, inherited SQuAD issues |
+| [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) | what is deterministic, what is not, and how to check |
 | [`results/RESULTS.md`](results/RESULTS.md) | the generated tables |
 
 ## What this is not
