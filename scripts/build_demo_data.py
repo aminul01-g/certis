@@ -12,8 +12,8 @@ import argparse
 import json
 from pathlib import Path
 
-from certis.config import settings
 from certis.confidence import ConfidenceModel
+from certis.config import settings
 from certis.eval import analysis
 from certis.eval.runner import load_pool
 from certis.pipeline import load_controllers
@@ -88,7 +88,7 @@ def main() -> int:
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
-    print(f"wrote {args.out} ({args.out.stat().st_size/1024:.0f} KiB, {len(records)} records)")
+    print(f"wrote {args.out} ({args.out.stat().st_size / 1024:.0f} KiB, {len(records)} records)")
     return 0
 
 
