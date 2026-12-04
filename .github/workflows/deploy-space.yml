@@ -1,6 +1,8 @@
 name: Deploy demo (Hugging Face Spaces)
 
-# Optional: deploy the CPU demo to a Hugging Face Space on every push to main.
+# Optional: deploy the CPU service to a Hugging Face Space on every push to main.
+# NOTE: Docker Spaces on free cpu-basic now require a PRO plan; this job is a
+# no-op unless HF_SPACE and HF_TOKEN are configured on a paid account.
 # Requires a repository secret HF_TOKEN (a write token for the target namespace)
 # and a repository variable HF_SPACE (e.g. "aminul01-hg/certis").
 on:

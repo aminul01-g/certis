@@ -13,6 +13,11 @@ data.
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+**[Open the demo →](https://aminul01-g.github.io/certis/)** — a replay of the 900
+held-out decisions with a risk-budget slider. It is a static page on purpose: no
+model runs in your browser, and the label says so. To run the real service,
+`make serve` or `docker run` (below).
+
 ---
 
 ## The result, stated precisely
@@ -144,6 +149,29 @@ marginal): answerable questions, 57.2% coverage at 6.6% risk; unanswerable
 questions, 10.6% coverage at 100% risk. A group-conditional guarantee needs
 Mondrian calibration, which this project lists as future work rather than
 claiming.
+
+## Live demo, and what it actually is
+
+The hosted page at **https://aminul01-g.github.io/certis/** is a **static replay**:
+it loads the recorded answer, confidence, evidence and correctness for 900
+questions the system never trained on, then recomputes coverage and realised
+error in the browser when you move the risk budget, using the certified
+thresholds the API serves. You can see the system abstain, and you can see it be
+wrong inside the budget — both are part of the argument.
+
+The live service (model inference, `/metrics`, rate limiting) is the FastAPI app
+in this repository:
+
+```bash
+make serve                                   # local
+docker build -t certis . && docker run -p 7860:7860 certis   # container
+```
+
+The container is CPU-only and pre-downloads ~700 MB of model weights at build
+time so the first request is not a download. Hosting it publicly at a lasting
+address needs a paid container host (Hugging Face Docker Spaces now require a PRO
+plan); the workflow in `.github/workflows/deploy-space.yml` deploys there when a
+token and a plan exist.
 
 ## Quick start
 
