@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CERTIS — answers with an error budget</title>
+<style>
+  :root{--bg:#0a0c10;--panel:#11141b;--line:#1f2430;--ink:#e6e9ef;--muted:#8b93a7;
+        --accent:#4ade80;--warn:#fbbf24;--bad:#f87171;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  header{border-bottom:1px solid var(--line);padding:16px 28px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .brand{font-family:var(--mono);font-size:19px;letter-spacing:3px}.brand b{color:var(--accent)}
+  .tagline{color:var(--muted);font-size:13.5px}
+  .nav{margin-left:auto;display:flex;gap:16px;font-size:13px}.nav a{color:var(--muted)}
+  .banner{background:#1a1508;border-bottom:1px solid #3a2f10;color:#f7e0a3;font-size:12.5px;padding:8px 28px}
+  main{max-width:1240px;margin:0 auto;padding:22px 28px 70px}
+  .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}
+  @media(max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card h2{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:var(--muted);margin:0 0 12px;font-weight:600}
+  input[type=search]{width:100%;background:#0c0f15;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit}
+  input[type=search]:focus{outline:none;border-color:#2f6b4a}
+  .list{max-height:520px;overflow:auto;margin-top:10px;border-top:1px solid var(--line)}
+  .item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);
+        color:var(--ink);padding:9px 6px;font:inherit;font-size:13px;cursor:pointer}
+  .item:hover{background:#151a23}
+  .item[aria-current=true]{background:#0e1a13;box-shadow:inset 2px 0 0 var(--accent)}
+  .item small{display:block;color:var(--muted);font-family:var(--mono);font-size:11px;margin-top:2px}
+  .budgets{display:flex;gap:6px;margin:6px 0 14px}
+  .budget{flex:1;text-align:center;padding:8px 0;border-radius:7px;cursor:pointer;border:1px solid var(--line);
+          background:#0c0f15;color:var(--muted);font-family:var(--mono);font-size:13px}
+  .budget[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#0e1a13}
+  .verdict{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .pill{font-family:var(--mono);font-size:11px;letter-spacing:1.3px;text-transform:uppercase;
+        padding:3px 9px;border-radius:999px;border:1px solid currentColor}
+  .ok{color:var(--accent)}.no{color:var(--warn)}.muted{color:var(--muted)}.bad{color:var(--bad)}
+  .answer{font-size:22px;line-height:1.3;margin:4px 0 10px;word-break:break-word}
+  .answer.absent{color:var(--warn);font-size:16px}
+  .meter{height:7px;background:#0c0f15;border-radius:4px;position:relative;overflow:hidden;margin:10px 0}
+  .meter>i{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+  .meter>b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.85}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:13px;color:var(--muted)}
+  .kv b{color:var(--ink);font-family:var(--mono);font-weight:500}
+  .evidence{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .evidence .title{font-size:12px;color:var(--muted);font-family:var(--mono)}
+  .evidence p{font-size:13.5px;color:#c9cfdd;margin:6px 0 0}
+  mark{background:#1d3a26;color:#d6ffe4;padding:0 2px;border-radius:2px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:4px}
+  .stat{background:#0c0f15;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+  .stat span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .stat b{font-family:var(--mono);font-size:17px;font-weight:500}
+  canvas{width:100%;height:230px;display:block}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .swatch{display:inline-block;width:16px;height:2px;vertical-align:middle;margin-right:5px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;font-family:var(--mono)}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;text-transform:uppercase;font-size:10.5px;letter-spacing:1px}
+  footer{border-top:1px solid var(--line);padding:20px 28px;color:var(--muted);font-size:12.5px}
+  code{font-family:var(--mono);font-size:12.5px;color:#c9cfdd}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">CER<b>TIS</b></div>
+  <div class="tagline">retrieval QA that abstains — with a finite-sample bound on the error of what it commits to</div>
+  <nav class="nav">
+    <a href="https://github.com/aminul01-g/certis">source</a>
+    <a href="https://github.com/aminul01-g/certis/blob/main/results/RESULTS.md">full results</a>
+  </nav>
+</header>
+
+<div class="banner" id="banner">Loading the 900 held-out decisions…</div>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>Risk budget α</h2>
+      <div class="budgets" id="budgets"></div>
+      <p class="muted" style="font-size:12px;margin:0 0 14px">
+        The most wrong answers you accept among answers given. The threshold for each
+        budget was certified on a calibration pool disjoint from these 900 questions.
+      </p>
+
+      <h2>Held-out questions</h2>
+      <input id="search" type="search" placeholder="search 900 questions…" />
+      <div class="list" id="list"></div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>Decision on the recorded question</h2>
+        <div class="verdict">
+          <span class="pill muted" id="status">select a question</span>
+          <span class="muted" id="reason"></span>
+        </div>
+        <div class="answer muted" id="answer">Pick a question on the left. Every answer below was produced by the deployed pipeline on a question it never saw.</div>
+        <div class="meter" id="meter" hidden><i id="fill"></i><b id="mark"></b></div>
+        <div class="kv" id="kv"></div>
+        <div class="evidence" id="evidence" hidden>
+          <div class="title" id="evTitle"></div>
+          <p id="evText"></p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <h2>What that budget does on all 900 questions</h2>
+        <div class="stats" id="stats"></div>
+        <p class="muted" style="font-size:12px;margin:10px 0 0" id="certNote"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid" style="margin-top:18px">
+    <section class="card">
+      <h2>Realised risk–coverage on these 900 questions</h2>
+      <canvas id="chart"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:#4ade80"></i>certified confidence stack</span>
+        <span><i class="swatch" style="background:#fbbf24"></i>reader probability alone</span>
+        <span><i class="swatch" style="background:#8b93a7"></i>current budget</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Did the guarantee hold?</h2>
+      <p class="muted" style="font-size:12.5px;margin:0 0 10px">
+        Across 40 independent calibration/test draws, how often the measured test risk
+        stayed within the budget. Theory requires ≥ 90% (δ = 0.10).
+      </p>
+      <table id="guarantee"><thead><tr><th>method</th><th>budget</th><th>kept promise</th><th>mean coverage</th></tr></thead><tbody></tbody></table>
+    </section>
+  </div>
+</main>
+
+<footer>
+  Static replay: no model runs in this page. The recorded answers come from a
+  <code>roberta-base-squad2</code> reader over 20,233 SQuAD passages; the live
+  service is a FastAPI container in the repository. Numbers regenerate from
+  <code>scripts/evaluate.py</code>.
+</footer>
+
+<script>
+const state = { data: null, alpha: 0.3, selected: null, filter: "" };
+const el = (id) => document.getElementById(id);
+const pct = (x) => (x == null ? "—" : (100 * x).toFixed(1) + "%");
+const esc = (s) => (s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+function budgetFor(alpha) {
+  const b = state.data.budgets.find((x) => Math.abs(x.alpha - alpha) < 1e-9);
+  return b || state.data.budgets[state.data.budgets.length - 1];
+}
+
+function committed(record, budget) {
+  if (budget.threshold == null) return false;
+  return record.c >= budget.threshold && record.a;
+}
+
+function aggregate(alpha) {
+  const budget = budgetFor(alpha);
+  const rows = state.data.records;
+  const answered = rows.filter((r) => committed(r, budget));
+  const wrong = answered.filter((r) => !r.ok).length;
+  return {
+    budget,
+    n: rows.length,
+    n_answered: answered.length,
+    coverage: answered.length / rows.length,
+    risk: answered.length ? wrong / answered.length : null,
+    wrong,
+  };
+}
+
+function renderBudgets() {
+  const box = el("budgets");
+  box.innerHTML = "";
+  state.data.budgets.forEach((b) => {
+    const btn = document.createElement("button");
+    btn.className = "budget";
+    btn.textContent = (100 * b.alpha).toFixed(0) + "%";
+    btn.title = b.threshold == null
+      ? "no threshold certifiable at this budget"
+      : "certified threshold " + b.threshold.toFixed(3);
+    btn.setAttribute("aria-pressed", String(Math.abs(b.alpha - state.alpha) < 1e-9));
+    btn.onclick = () => { state.alpha = b.alpha; renderBudgets(); renderAggregate(); renderSelection(); drawChart(); };
+    box.appendChild(btn);
+  });
+}
+
+function renderAggregate() {
+  const a = aggregate(state.alpha);
+  const certified = a.budget.calib_bound;
+  el("stats").innerHTML = `
+    <div class="stat"><span>committed</span><b>${a.n_answered}</b></div>
+    <div class="stat"><span>coverage</span><b>${pct(a.coverage)}</b></div>
+    <div class="stat"><span>realised error</span><b>${a.risk == null ? "—" : pct(a.risk)}</b></div>
+    <div class="stat"><span>wrong answers</span><b>${a.wrong}</b></div>
+    <div class="stat"><span>certified bound</span><b>${pct(certified)}</b></div>`;
+  el("certNote").textContent = a.budget.threshold == null
+    ? "No threshold is certifiable at this budget, so the system answers nothing. That is the certificate working, not failing: it refuses to promise an error rate the reader cannot support."
+    : `At α = ${(100 * a.budget.alpha).toFixed(0)}% the calibration certificate bounds the error at ${pct(certified)} with 90% confidence. On these 900 unseen questions the realised error is ${a.risk == null ? "undefined" : pct(a.risk)} — one sample, not a guarantee.`;
+}
+
+function renderList() {
+  const q = state.filter.toLowerCase();
+  const rows = state.data.records.filter((r) => r.q.toLowerCase().includes(q)).slice(0, 300);
+  const list = el("list");
+  list.innerHTML = "";
+  rows.forEach((r) => {
+    const b = document.createElement("button");
+    b.className = "item";
+    b.innerHTML = `${esc(r.q)}<small>conf ${r.c.toFixed(2)} · ${r.ok ? "correct" : "wrong"} · ${r.imp ? "no answer in corpus" : "answerable"}</small>`;
+    b.setAttribute("aria-current", String(state.selected === r));
+    b.onclick = () => { state.selected = r; renderList(); renderSelection(); };
+    list.appendChild(b);
+  });
+  if (!rows.length) list.innerHTML = '<p class="muted" style="padding:10px">no match</p>';
+}
+
+function highlight(text, answer) {
+  if (!answer) return esc(text);
+  const i = text.toLowerCase().indexOf(answer.toLowerCase());
+  if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + answer.length)) + "</mark>" + esc(text.slice(i + answer.length));
+}
+
+function renderSelection() {
+  const r = state.selected;
+  if (!r) return;
+  const budget = budgetFor(state.alpha);
+  const isCommitted = committed(r, budget);
+  el("status").textContent = isCommitted ? "answered" : "abstained";
+  el("status").className = "pill " + (isCommitted ? "ok" : "no");
+  el("reason").textContent = isCommitted
+    ? (r.ok ? "and it was correct" : "and it was wrong — inside the budget")
+    : (budget.threshold == null ? "no threshold certified at this budget" : "confidence below the certified threshold");
+  el("answer").className = "answer" + (isCommitted && !r.ok ? " absent" : "");
+  el("answer").textContent = isCommitted ? r.a : "No answer committed.";
+  el("meter").hidden = false;
+  el("fill").style.width = (100 * r.c).toFixed(1) + "%";
+  el("fill").style.background = r.ok ? "var(--accent)" : "var(--bad)";
+  const th = budget.threshold;
+  el("mark").style.left = th == null ? "100%" : (100 * th).toFixed(2) + "%";
+  el("kv").innerHTML = `
+    <span>confidence</span><b>${r.c.toFixed(3)}</b>
+    <span>certified threshold</span><b>${th == null ? "none" : th.toFixed(3)}</b>
+    <span>gold answer</span><b>${esc(r.gold || "— (no answer in corpus)")}</b>
+    <span>recorded outcome</span><b>${r.ok ? "correct" : "wrong"}</b>
+    <span>gold passage retrieved</span><b>${r.recall ? "yes" : "no"}</b>`;
+  if (r.ev) {
+    el("evidence").hidden = false;
+    el("evTitle").textContent = `evidence · ${r.title} · ${r.pid}`;
+    el("evText").innerHTML = highlight(r.ev, r.a);
+  } else {
+    el("evidence").hidden = true;
+  }
+}
+
+function drawChart() {
+  const c = el("chart");
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const ctx = c.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const pad = { l: 46, r: 12, t: 10, b: 28 };
+  const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
+  const x = (v) => pad.l + v * plotW;
+  const y = (v) => pad.t + (1 - Math.min(v, 0.6) / 0.6) * plotH;
+  ctx.strokeStyle = "#1f2430"; ctx.lineWidth = 1; ctx.fillStyle = "#8b93a7"; ctx.font = "11px ui-monospace";
+  for (let i = 0; i <= 4; i++) {
+    const yy = pad.t + (i / 4) * plotH;
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+    ctx.fillText(((1 - i / 4) * 60).toFixed(0) + "%", 6, yy + 4);
+  }
+  for (let i = 0; i <= 4; i++) ctx.fillText((i * 25) + "%", pad.l + (i / 4) * plotW - 8, h - 8);
+  const curve = state.data.curve;
+  if (!curve || !curve.coverage) return;
+  const line = (xs, ys, color, width) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width;
+    xs.forEach((v, i) => { const px = x(v), py = y(ys[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.stroke();
+  };
+  line(curve.reader_coverage, curve.reader_risk, "#fbbf24", 1.6);
+  line(curve.coverage, curve.risk, "#4ade80", 2.2);
+  const a = aggregate(state.alpha);
+  if (a.n_answered) {
+    ctx.beginPath(); ctx.strokeStyle = "#8b93a7"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    ctx.moveTo(x(a.coverage), pad.t); ctx.lineTo(x(a.coverage), h - pad.b); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.fillStyle = "#e6e9ef"; ctx.arc(x(a.coverage), y(a.risk), 4, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function renderGuarantee() {
+  const tbody = el("guarantee").querySelector("tbody");
+  tbody.innerHTML = "";
+  Object.entries(state.data.guarantee)
+    .sort()
+    .forEach(([key, v]) => {
+      const [method, alpha] = key.split("@");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${method === "ltt" ? "CERTIS" : "naive"}</td><td>${(100 * parseFloat(alpha)).toFixed(0)}%</td>
+        <td style="color:${method === "ltt" ? "#4ade80" : "#fbbf24"}">${(100 * v.guarantee_coverage).toFixed(0)}%</td>
+        <td>${pct(v.mean_test_coverage)}</td>`;
+      tbody.appendChild(tr);
+    });
+}
+
+fetch("data.json")
+  .then((r) => r.json())
+  .then((data) => {
+    state.data = data;
+    state.alpha = data.budgets.some((b) => Math.abs(b.alpha - 0.3) < 1e-9)
+      ? 0.3 : data.budgets[data.budgets.length - 1].alpha;
+    el("banner").textContent =
+      `Static replay · ${data.meta.n} held-out questions · ${data.meta.reader_model} over ` +
+      `${data.meta.corpus_size.toLocaleString()} passages · δ = ${data.meta.delta} · ` +
+      `an answer counts as correct at token-F1 ≥ ${data.meta.correct_f1_threshold}. ` +
+      `No model runs in this page.`;
+    renderBudgets();
+    renderAggregate();
+    renderGuarantee();
+    // Deep links: ?q=… filters, ?i=… selects a record, ?alpha=… sets the budget.
+    const params = new URLSearchParams(location.search);
+    if (params.get("alpha")) state.alpha = parseFloat(params.get("alpha")) || state.alpha;
+    renderBudgets(); renderAggregate();
+    if (params.get("q")) { state.filter = params.get("q"); el("search").value = state.filter; }
+    renderList();
+    if (params.get("i") != null) {
+      const r = state.data.records[parseInt(params.get("i"), 10)];
+      if (r) { state.selected = r; renderList(); renderSelection(); }
+    }
+    drawChart();
+  })
+  .catch((e) => { el("banner").textContent = "Failed to load data.json: " + e.message; });
+
+el("search").addEventListener("input", (e) => { state.filter = e.target.value; renderList(); });
+window.addEventListener("resize", drawChart);
+</script>
+</body>
+</html>
