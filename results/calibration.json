@@ -1,0 +1,120 @@
+{
+  "delta": 0.1,
+  "n_fit": 600,
+  "n_calib": 900,
+  "calib_pool_sha1": "7faa6669f48c40ee7dd186cc967ce6eb832f6a8c",
+  "feature_means": {
+    "span_prob": 0.5526651902115709,
+    "null_prob": 0.4473348097884291,
+    "retrieval_top1": 0.031725106629931325,
+    "retrieval_margin": 0.089348497817423,
+    "dense_top1": 0.5260405113299688,
+    "answer_agreement": 0.02666666666666667,
+    "answer_len": 0.2658750000000001,
+    "answer_in_question": 0.0033333333333333335,
+    "evidence_rank": 0.6383333333333333,
+    "ce_top1": 3.5799303576971093,
+    "ce_margin": 5.848081106835355
+  },
+  "controllers": [
+    {
+      "alpha": 0.05,
+      "delta": 0.1,
+      "threshold": Infinity,
+      "n_calib": 900,
+      "n_answered": 0,
+      "calib_risk": 0.0,
+      "upper_bound": 0.0,
+      "calib_coverage": 0.0,
+      "method": "ltt-binomial"
+    },
+    {
+      "alpha": 0.1,
+      "delta": 0.1,
+      "threshold": Infinity,
+      "n_calib": 900,
+      "n_answered": 0,
+      "calib_risk": 0.0,
+      "upper_bound": 0.0,
+      "calib_coverage": 0.0,
+      "method": "ltt-binomial"
+    },
+    {
+      "alpha": 0.2,
+      "delta": 0.1,
+      "threshold": Infinity,
+      "n_calib": 900,
+      "n_answered": 0,
+      "calib_risk": 0.0,
+      "upper_bound": 0.0,
+      "calib_coverage": 0.0,
+      "method": "ltt-binomial"
+    },
+    {
+      "alpha": 0.25,
+      "delta": 0.1,
+      "threshold": 0.7474475243186838,
+      "n_calib": 900,
+      "n_answered": 237,
+      "calib_risk": 0.16455696202531644,
+      "upper_bound": 0.23581911757892318,
+      "calib_coverage": 0.2633333333333333,
+      "method": "ltt-binomial-bonferroni"
+    },
+    {
+      "alpha": 0.3,
+      "delta": 0.1,
+      "threshold": 0.6463678389188919,
+      "n_calib": 900,
+      "n_answered": 332,
+      "calib_risk": 0.22289156626506024,
+      "upper_bound": 0.2874558643894356,
+      "calib_coverage": 0.3688888888888889,
+      "method": "ltt-binomial-bonferroni"
+    }
+  ],
+  "correction_ablation_in_sample": [
+    {
+      "alpha": 0.05,
+      "bonferroni_coverage": 0.0,
+      "fixed_sequence_coverage": 0.0,
+      "bonferroni_threshold": Infinity,
+      "fixed_sequence_threshold": Infinity
+    },
+    {
+      "alpha": 0.1,
+      "bonferroni_coverage": 0.0,
+      "fixed_sequence_coverage": 0.0,
+      "bonferroni_threshold": Infinity,
+      "fixed_sequence_threshold": Infinity
+    },
+    {
+      "alpha": 0.2,
+      "bonferroni_coverage": 0.0,
+      "fixed_sequence_coverage": 0.0,
+      "bonferroni_threshold": Infinity,
+      "fixed_sequence_threshold": Infinity
+    },
+    {
+      "alpha": 0.25,
+      "bonferroni_coverage": 0.2633333333333333,
+      "fixed_sequence_coverage": 0.31555555555555553,
+      "bonferroni_threshold": 0.7474475243186838,
+      "fixed_sequence_threshold": 0.7087972789960282
+    },
+    {
+      "alpha": 0.3,
+      "bonferroni_coverage": 0.3688888888888889,
+      "fixed_sequence_coverage": 0.4211111111111111,
+      "bonferroni_threshold": 0.6463678389188919,
+      "fixed_sequence_threshold": 0.553469134132277
+    }
+  ],
+  "calib_score_summary": {
+    "mean": 0.40551319287641113,
+    "p05": 0.011056933812674492,
+    "p50": 0.36326359145894693,
+    "p95": 0.862218063555318,
+    "loss_rate": 0.6188888888888889
+  }
+}

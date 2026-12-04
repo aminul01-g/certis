@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CERTIS — answers with an error budget</title>
+<style>
+  :root {
+    --bg: #0a0c10; --panel: #11141b; --line: #1f2430; --ink: #e6e9ef;
+    --muted: #8b93a7; --accent: #4ade80; --warn: #fbbf24; --bad: #f87171;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header {
+    border-bottom: 1px solid var(--line); padding: 18px 28px;
+    display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { font-family: var(--mono); font-size: 19px; letter-spacing: 3px; }
+  .brand b { color: var(--accent); }
+  .tagline { color: var(--muted); font-size: 13.5px; }
+  .nav { margin-left: auto; display: flex; gap: 16px; font-size: 13px; }
+  .nav a { color: var(--muted); }
+  main { max-width: 1180px; margin: 0 auto; padding: 26px 28px 70px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px;
+  }
+  .card h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1.6px;
+    color: var(--muted); margin: 0 0 14px; font-weight: 600;
+  }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  textarea, input[type=text] {
+    width: 100%; background: #0c0f15; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 11px 12px; font: inherit; resize: vertical;
+  }
+  textarea:focus, input:focus { outline: none; border-color: #2f6b4a; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  button {
+    background: var(--accent); color: #04140a; border: 0; border-radius: 8px;
+    padding: 10px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  button:disabled { opacity: .5; cursor: progress; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: #0c0f15; color: var(--muted);
+    border-radius: 999px; padding: 5px 11px; font-size: 12px; cursor: pointer;
+  }
+  .chip:hover { color: var(--ink); border-color: #2f6b4a; }
+  .budgets { display: flex; gap: 6px; margin-top: 8px; }
+  .budget {
+    flex: 1; text-align: center; padding: 8px 0; border-radius: 7px; cursor: pointer;
+    border: 1px solid var(--line); background: #0c0f15; color: var(--muted);
+    font-family: var(--mono); font-size: 13px;
+  }
+  .budget[aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: #0e1a13; }
+  .verdict { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .pill {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor;
+  }
+  .ok { color: var(--accent); } .no { color: var(--warn); } .muted { color: var(--muted); }
+  .answer { font-size: 22px; line-height: 1.35; margin: 6px 0 14px; word-break: break-word; }
+  .answer.absent { color: var(--warn); font-size: 17px; }
+  .meter { height: 7px; background: #0c0f15; border-radius: 4px; position: relative; overflow: hidden; }
+  .meter > i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+  .meter > b {
+    position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .8;
+  }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13px;
+        margin-top: 12px; color: var(--muted); }
+  .kv b { color: var(--ink); font-family: var(--mono); font-weight: 500; }
+  .evidence { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .evidence .title { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  .evidence p { font-size: 14px; color: #c9cfdd; margin: 8px 0 0; }
+  mark { background: #1d3a26; color: #d6ffe4; padding: 0 2px; border-radius: 2px; }
+  canvas { width: 100%; height: 240px; display: block; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .swatch { display: inline-block; width: 18px; height: 2px; vertical-align: middle; margin-right: 6px; }
+  footer { border-top: 1px solid var(--line); padding: 22px 28px; color: var(--muted); font-size: 12.5px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 18px; }
+  .err { color: var(--bad); font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #0a2a17;
+          border-top-color: var(--accent); border-radius: 50%; animation: s .7s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  code { font-family: var(--mono); font-size: 12.5px; color: #c9cfdd; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">CER<b>TIS</b></div>
+  <div class="tagline">retrieval QA that abstains — with a finite-sample bound on the error rate of what it answers</div>
+  <nav class="nav">
+    <a href="/docs">API</a>
+    <a href="/v1/stats">stats</a>
+    <a href="/metrics">metrics</a>
+  </nav>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>Ask</h2>
+      <label for="q">Question (SQuAD v2 corpus, 20,233 passages)</label>
+      <textarea id="q" rows="2" maxlength="500">What was the name of the first successful credit card?</textarea>
+      <div class="chips" id="chips"></div>
+
+      <label style="margin-top:16px">Error budget α — the most wrong answers you accept among answers given</label>
+      <div class="budgets" id="budgets"></div>
+      <div class="row">
+        <button id="go">Answer</button>
+        <span class="muted" id="hint" style="font-size:12px"></span>
+      </div>
+      <div class="err" id="err"></div>
+    </section>
+
+    <section class="card">
+      <h2>Decision</h2>
+      <div class="verdict" id="verdict">
+        <span class="pill muted" id="status">idle</span>
+        <span class="muted" id="reason"></span>
+      </div>
+      <div class="answer muted" id="answer">Ask a question to see the answer and the evidence it is grounded in.</div>
+      <div class="meter" id="meter" hidden><i id="fill"></i><b id="mark"></b></div>
+      <div class="kv" id="kv"></div>
+      <div class="evidence" id="evidence" hidden>
+        <div class="title" id="evTitle"></div>
+        <p id="evText"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid" style="margin-top:18px">
+    <section class="card">
+      <h2>Risk–coverage frontier (held-out test split)</h2>
+      <canvas id="chart"></canvas>
+      <div class="legend">
+        <span><i class="swatch" style="background:#4ade80"></i>certified confidence stack</span>
+        <span><i class="swatch" style="background:#fbbf24"></i>reader probability alone</span>
+        <span><i class="swatch" style="background:#8b93a7"></i>current operating point</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Why there is a guarantee</h2>
+      <p style="font-size:13.5px;color:#c9cfdd;margin-top:0">
+        The threshold is not tuned until the validation error looks small. On a
+        calibration set disjoint from test, for each candidate threshold we compute an
+        <b>exact binomial upper bound</b> on the error rate among committed answers and
+        keep the highest-coverage threshold whose bound is under α. Bonferroni over the
+        threshold grid makes the whole selection valid at level δ.
+      </p>
+      <div class="kv">
+        <span>guarantee</span><b>P(risk ≤ α) ≥ 1 − δ</b>
+        <span>calibration</span><b id="mCalib">—</b>
+        <span>δ</span><b id="mDelta">—</b>
+        <span>test risk @α=0.05</span><b id="mRisk">—</b>
+        <span>test coverage</span><b id="mCov">—</b>
+        <span>latency p50 / p95</span><b id="mLat">—</b>
+      </div>
+      <p class="muted" style="font-size:12px;margin-bottom:0">
+        The bound is marginal over the calibration draw — not per question, and not per
+        subgroup. What that costs is measured, not hidden.
+      </p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  CERTIS · reader <code id="fModel">—</code> · corpus <code id="fIndex">—</code> ·
+  all numbers regenerate from <code>scripts/evaluate.py</code>
+</footer>
+
+<script>
+const EXAMPLES = [
+  "What was the name of the first successful credit card?",
+  "The cities of Los Angeles and San Diego are a part of which state?",
+  "What month is the warmest in Fresno?",
+  "Who was the first person to walk on the Moon?",
+  "What is the capital of Australia?",
+  "Who wrote the novel Moby-Dick?"
+];
+
+const state = { alpha: 0.05, budgets: [], curve: null, busy: false };
+
+const el = (id) => document.getElementById(id);
+const pct = (x) => (x == null || Number.isNaN(x)) ? "—" : (100 * x).toFixed(1) + "%";
+
+function renderChips() {
+  const box = el("chips");
+  box.innerHTML = "";
+  EXAMPLES.forEach((text) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = text.length > 46 ? text.slice(0, 44) + "…" : text;
+    b.title = text;
+    b.onclick = () => { el("q").value = text; ask(); };
+    box.appendChild(b);
+  });
+}
+
+function renderBudgets() {
+  const box = el("budgets");
+  box.innerHTML = "";
+  const alphas = state.budgets.length ? state.budgets.map(b => b.alpha) : [0.01, 0.05, 0.1, 0.2];
+  alphas.forEach((a) => {
+    const b = document.createElement("button");
+    b.className = "budget";
+    b.textContent = (100 * a).toFixed(0) + "%";
+    b.title = "accept at most " + (100 * a).toFixed(0) + "% wrong among answers";
+    b.setAttribute("aria-pressed", String(Math.abs(a - state.alpha) < 1e-9));
+    b.onclick = () => { state.alpha = a; renderBudgets(); renderStats(); drawChart();
+                        if (el("answer").dataset.has) ask(); };
+    box.appendChild(b);
+  });
+}
+
+function highlight(text, answer) {
+  if (!answer) return escapeHtml(text);
+  const i = text.toLowerCase().indexOf(answer.toLowerCase());
+  if (i < 0) return escapeHtml(text);
+  return escapeHtml(text.slice(0, i)) + "<mark>" + escapeHtml(text.slice(i, i + answer.length)) + "</mark>" + escapeHtml(text.slice(i + answer.length));
+}
+function escapeHtml(s) { return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])); }
+
+async function ask() {
+  if (state.busy) return;
+  const question = el("q").value.trim();
+  if (question.length < 2) return;
+  state.busy = true;
+  el("go").disabled = true;
+  el("err").textContent = "";
+  el("status").textContent = "retrieving";
+  el("status").className = "pill muted";
+  el("hint").innerHTML = '<span class="spin"></span>';
+  const t0 = performance.now();
+  try {
+    const res = await fetch("/v1/answer", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question, alpha: state.alpha })
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body?.error?.message || ("HTTP " + res.status));
+    }
+    const data = await res.json();
+    render(data);
+    el("hint").textContent = Math.round(performance.now() - t0) + " ms round trip";
+  } catch (e) {
+    el("err").textContent = "Request failed: " + e.message;
+    el("status").textContent = "error"; el("status").className = "pill no";
+    el("hint").textContent = "";
+  } finally {
+    state.busy = false; el("go").disabled = false;
+  }
+}
+
+function render(d) {
+  el("answer").dataset.has = "1";
+  el("status").textContent = d.committed ? "answered" : "abstained";
+  el("status").className = "pill " + (d.committed ? "ok" : "no");
+  el("reason").textContent = d.committed
+    ? "confidence clears the certified threshold"
+    : (d.reason === "no_answer" ? "the reader found no supporting span"
+       : "confidence is below the certified threshold for α=" + (100 * d.alpha).toFixed(0) + "%");
+
+  el("answer").className = "answer" + (d.committed ? "" : " absent");
+  el("answer").textContent = d.committed ? d.answer : "No answer committed — this question is outside what the system can certify.";
+
+  el("meter").hidden = false;
+  el("fill").style.width = (100 * d.confidence).toFixed(1) + "%";
+  el("fill").style.background = d.committed ? "var(--accent)" : "var(--warn)";
+  el("mark").style.left = (100 * d.threshold).toFixed(2) + "%";
+
+  el("kv").innerHTML = `
+    <span>confidence</span><b>${pct(d.confidence)}</b>
+    <span>certified threshold</span><b>${pct(d.threshold)}</b>
+    <span>error budget α</span><b>${(100 * d.alpha).toFixed(0)}%</b>
+    <span>latency</span><b>${d.latency_ms.toFixed(0)} ms</b>
+    <span>request</span><b>${d.request_id}</b>`;
+
+  if (d.evidence) {
+    el("evidence").hidden = false;
+    el("evTitle").textContent = `evidence · rank ${d.evidence.rank + 1} · ${d.evidence.title} · ${d.evidence.pid}`;
+    el("evText").innerHTML = highlight(d.evidence.text.slice(0, 900), d.committed ? d.answer : "");
+  } else {
+    el("evidence").hidden = true;
+  }
+}
+
+async function loadMeta() {
+  try {
+    const [stats, curve] = await Promise.all([
+      fetch("/v1/stats").then(r => r.json()),
+      fetch("/v1/curve").then(r => r.json())
+    ]);
+    if (stats.available) {
+      el("mCalib").textContent = (stats.config?.n_calib ?? "—") + " questions";
+      el("mDelta").textContent = stats.config?.delta != null ? stats.config.delta : "—";
+      state.stats = stats;
+      renderStats();
+      if (stats.latency) el("mLat").textContent = Math.round(stats.latency.p50_ms) + " / " + Math.round(stats.latency.p95_ms) + " ms";
+    }
+    state.curve = curve;
+    state.budgets = curve.alpha_grid || [];
+    if (state.budgets.length) state.alpha = 0.30;
+    renderBudgets();
+    drawChart();
+  } catch (e) { /* stats are optional for the page to work */ }
+  try {
+    const h = await fetch("/healthz").then(r => r.json());
+    el("fModel").textContent = h.reader_model;
+    el("fIndex").textContent = h.index_size.toLocaleString() + " passages";
+  } catch (e) {}
+}
+
+function renderStats() {
+  const stats = state.stats;
+  if (!stats) return;
+  const op = (stats.operating_points || []).find(o => Math.abs(o.alpha - state.alpha) < 1e-9);
+  if (!op) return;
+  el("mRisk").textContent = op.test_risk == null ? "no answer certifiable" : pct(op.test_risk);
+  el("mCov").textContent = op.test_coverage == null ? "—" : pct(op.test_coverage);
+}
+
+function drawChart() {
+  const c = el("chart"); const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+  const pad = { l: 46, r: 12, t: 12, b: 30 };
+  const curve = state.curve?.risk_curve;
+  const plotW = w - pad.l - pad.r, plotH = h - pad.t - pad.b;
+  const x = (v) => pad.l + v * plotW;
+  const y = (v) => pad.t + (1 - Math.min(v, 0.6) / 0.6) * plotH;
+
+  ctx.strokeStyle = "#1f2430"; ctx.lineWidth = 1; ctx.font = "11px ui-monospace";
+  ctx.fillStyle = "#8b93a7";
+  for (let i = 0; i <= 4; i++) {
+    const yy = pad.t + (i / 4) * plotH;
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+    ctx.fillText(((1 - i / 4) * 0.6 * 100).toFixed(0) + "%", 6, yy + 4);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const xx = pad.l + (i / 4) * plotW;
+    ctx.fillText((i * 25) + "%", xx - 8, h - 10);
+  }
+  ctx.fillStyle = "#8b93a7";
+  ctx.fillText("coverage", w / 2 - 26, h - 10);
+  ctx.save(); ctx.translate(12, h / 2 + 26); ctx.rotate(-Math.PI / 2); ctx.fillText("risk", 0, 0); ctx.restore();
+
+  if (!curve || !curve.coverage) { ctx.fillStyle = "#8b93a7"; ctx.fillText("no cached curve", pad.l + 12, pad.t + 24); return; }
+  const line = (xs, ys, color, width) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width;
+    xs.forEach((v, i) => { const px = x(v), py = y(ys[i]); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.stroke();
+  };
+  line(curve.reader_coverage, curve.reader_risk, "#fbbf24", 1.6);
+  line(curve.coverage, curve.risk, "#4ade80", 2.2);
+
+  const op = (state.curve.operating_points || []).find(o => Math.abs(o.alpha - state.alpha) < 1e-9)
+          || (state.curve.operating_points || [])[0];
+  if (op) {
+    ctx.beginPath(); ctx.strokeStyle = "#8b93a7"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    ctx.moveTo(x(op.test_coverage), pad.t); ctx.lineTo(x(op.test_coverage), h - pad.b);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.fillStyle = "#e6e9ef";
+    ctx.arc(x(op.test_coverage), y(op.test_risk), 4, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+el("go").onclick = ask;
+
+// Shareable links: /?q=...&alpha=0.3 asks on load.
+const params = new URLSearchParams(window.location.search);
+if (params.get("alpha")) state.alpha = parseFloat(params.get("alpha")) || state.alpha;
+if (params.get("q")) { el("q").value = params.get("q"); }
+el("q").addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") ask(); });
+window.addEventListener("resize", () => drawChart());
+renderChips(); renderBudgets();
+loadMeta().then(() => { if (params.get("q")) ask(); });
+</script>
+</body>
+</html>

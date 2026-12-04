@@ -1,0 +1,87 @@
+{
+  "generated_by": "scripts.calibrate",
+  "metadata": {
+    "delta": 0.1,
+    "n_fit": 600,
+    "n_calib": 900,
+    "calib_pool_sha1": "7faa6669f48c40ee7dd186cc967ce6eb832f6a8c",
+    "features": [
+      "span_prob",
+      "null_prob",
+      "retrieval_top1",
+      "retrieval_margin",
+      "dense_top1",
+      "answer_agreement",
+      "answer_len",
+      "answer_in_question",
+      "evidence_rank",
+      "ce_top1",
+      "ce_margin"
+    ],
+    "correct_f1_threshold": 0.5,
+    "alpha_grid": [
+      0.05,
+      0.1,
+      0.2,
+      0.25,
+      0.3
+    ]
+  },
+  "controllers": [
+    {
+      "alpha": 0.05,
+      "delta": 0.1,
+      "threshold": Infinity,
+      "n_calib": 900,
+      "n_answered": 0,
+      "calib_risk": 0.0,
+      "upper_bound": 0.0,
+      "calib_coverage": 0.0,
+      "method": "ltt-binomial"
+    },
+    {
+      "alpha": 0.1,
+      "delta": 0.1,
+      "threshold": Infinity,
+      "n_calib": 900,
+      "n_answered": 0,
+      "calib_risk": 0.0,
+      "upper_bound": 0.0,
+      "calib_coverage": 0.0,
+      "method": "ltt-binomial"
+    },
+    {
+      "alpha": 0.2,
+      "delta": 0.1,
+      "threshold": Infinity,
+      "n_calib": 900,
+      "n_answered": 0,
+      "calib_risk": 0.0,
+      "upper_bound": 0.0,
+      "calib_coverage": 0.0,
+      "method": "ltt-binomial"
+    },
+    {
+      "alpha": 0.25,
+      "delta": 0.1,
+      "threshold": 0.7474475243186838,
+      "n_calib": 900,
+      "n_answered": 237,
+      "calib_risk": 0.16455696202531644,
+      "upper_bound": 0.23581911757892318,
+      "calib_coverage": 0.2633333333333333,
+      "method": "ltt-binomial-bonferroni"
+    },
+    {
+      "alpha": 0.3,
+      "delta": 0.1,
+      "threshold": 0.6463678389188919,
+      "n_calib": 900,
+      "n_answered": 332,
+      "calib_risk": 0.22289156626506024,
+      "upper_bound": 0.2874558643894356,
+      "calib_coverage": 0.3688888888888889,
+      "method": "ltt-binomial-bonferroni"
+    }
+  ]
+}
