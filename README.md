@@ -253,6 +253,7 @@ results/                 metrics.json, RESULTS.md, retrieval ablation
 
 | Document | Contents |
 |---|---|
+| [`docs/EXPLAINER.md`](docs/EXPLAINER.md) | the whole project in plain language: what it is, how it was built, what to say when asked |
 | [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md) | problem, decisions, what failed, what it cost |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | data flow, module boundaries, failure behaviour |
 | [`docs/EVAL_PROTOCOL.md`](docs/EVAL_PROTOCOL.md) | pre-registered evaluation protocol |
