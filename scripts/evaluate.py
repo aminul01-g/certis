@@ -147,8 +147,11 @@ def main() -> int:
         score_fn=analysis.span_prob_scores,
     )
     report["ablation_features"] = analysis.feature_ablation(
-        load_pool(pool_dir / "fit.jsonl"), calib, test,
-        alphas=args.guarantee_alphas, delta=settings.delta,
+        load_pool(pool_dir / "fit.jsonl"),
+        calib,
+        test,
+        alphas=args.guarantee_alphas,
+        delta=settings.delta,
     )
     report["ablation_reader_prob"] = analysis.evaluate_controllers(
         raw_controllers, test, score_fn=analysis.span_prob_scores
@@ -304,12 +307,23 @@ def render_markdown(report: dict) -> str:
     rows = []
     for name, variant in report["ablation_features"]["variants"].items():
         for point in variant["operating_points"]:
-            rows.append({"variant": name, "features": variant["n_features"],
-                         "auroc": round(variant["auroc"], 4), "aurc": round(variant["aurc"], 4),
-                         "alpha": point["alpha"], "coverage": point["coverage"],
-                         "risk": point["risk"], "honoured": point["honoured"]})
-    lines.append(markdown_table(rows, ["variant", "features", "auroc", "aurc", "alpha",
-                                       "coverage", "risk", "honoured"]))
+            rows.append(
+                {
+                    "variant": name,
+                    "features": variant["n_features"],
+                    "auroc": round(variant["auroc"], 4),
+                    "aurc": round(variant["aurc"], 4),
+                    "alpha": point["alpha"],
+                    "coverage": point["coverage"],
+                    "risk": point["risk"],
+                    "honoured": point["honoured"],
+                }
+            )
+    lines.append(
+        markdown_table(
+            rows, ["variant", "features", "auroc", "aurc", "alpha", "coverage", "risk", "honoured"]
+        )
+    )
     lines += ["", "## Conservativeness of the multiplicity correction (test pool)", ""]
     rows = []
     for name, table in report["correction_ablation"].items():

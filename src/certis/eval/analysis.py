@@ -378,11 +378,15 @@ def feature_ablation(
         rows: list[dict[str, Any]] = []
         for alpha in alphas:
             controller = select_threshold(
-                scores_calib, losses_calib, alpha=float(alpha), delta=delta,
+                scores_calib,
+                losses_calib,
+                alpha=float(alpha),
+                delta=delta,
                 grid_size=grid_size,
             )
-            point = operating_point(scores_test, losses_test, controller.threshold,
-                                    alpha=float(alpha))
+            point = operating_point(
+                scores_test, losses_test, controller.threshold, alpha=float(alpha)
+            )
             rows.append(
                 {
                     "alpha": float(alpha),
