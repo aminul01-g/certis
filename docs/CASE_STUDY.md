@@ -76,17 +76,23 @@ CPU reader. That is the finding, not a bug: an oracle can only certify what its
 underlying accuracy supports, and the report says so where a marketing page would
 put a decimal.
 
-### Where the confidence score earns its keep — and where it doesn't
+### Where the confidence score earns its keep — measured by removing it
 
-The eleven-feature stack is **not** better than the reader's own span probability
-across the curve (AURC 0.346 vs 0.332). At the tighter budget it commits more
-(24.9% vs 14.7% at α = 0.25); at α = 0.30 it commits less (33.9% vs 36.2%). On
-900 test questions the two are not separated. The cross-encoder's value is
-narrower and real: 5.0% error in the top decile of its own ranking, against 11.1%
-for the stack.
+Two ablations, both run by refitting the model and re-certifying on the same
+pools:
 
-That ablation is in the README, the report and here, because a portfolio that
-only publishes wins is not evidence of anything.
+* **Against the reader's own probability**, the eleven-feature stack is not a
+  better ranker across the curve (AURC 0.346 vs 0.332) and at α = 0.30 it commits
+  less (33.9% vs 36.2%). On 900 questions the two are not separated.
+* **Against its own reduced version**, the cross-encoder features are worth
+  keeping: removing them costs 5.2 points of certified coverage at α = 0.25
+  (24.9% → 19.7%) and 4.7 at α = 0.30 (33.9% → 29.2%), with AURC moving 0.346 →
+  0.351. Standalone, the cross-encoder is a weak ranker (AUROC 0.715).
+
+An earlier draft of this project claimed the cross-encoder reached 5% error in
+the top decile of its own ranking. That reading came from a 400-question calib
+subset and did not survive recomputation on the test pool (35.6%). It was
+removed rather than explained.
 
 ### Subgroups break the guarantee, as expected
 

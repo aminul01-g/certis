@@ -340,6 +340,72 @@ def _row(
     }
 
 
+# --- feature ablation ------------------------------------------------------
+
+
+def feature_ablation(
+    fit_records: Sequence[dict[str, Any]],
+    calib_records: Sequence[dict[str, Any]],
+    test_records: Sequence[dict[str, Any]],
+    *,
+    alphas: Iterable[float],
+    delta: float,
+    drop: Sequence[str] = ("ce_top1", "ce_margin"),
+    grid_size: int = settings.lambda_grid_size,
+) -> dict[str, Any]:
+    """Refit the confidence model without a feature group and re-certify.
+
+    Answers one question honestly: do the cross-encoder features buy coverage at
+    a fixed risk budget, or are they decoration? Both models are fitted on the
+    same pool and certified on the same pool; only the test pool is compared.
+    """
+    keep_all = set(FEATURES)
+    keep_reduced = keep_all - set(drop)
+    out: dict[str, Any] = {"dropped": list(drop), "variants": {}}
+    for name, keep in (("with_features", keep_all), ("without_features", keep_reduced)):
+        model = ConfidenceModel().fit(
+            [{k: v for k, v in r["features"].items() if k in keep} for r in fit_records],
+            [int(r["loss"]) for r in fit_records],
+        )
+        scores_calib = model.predict_confidence(
+            [{k: v for k, v in r["features"].items() if k in keep} for r in calib_records]
+        )
+        scores_test = model.predict_confidence(
+            [{k: v for k, v in r["features"].items() if k in keep} for r in test_records]
+        )
+        losses_calib = losses_from_records(calib_records)
+        losses_test = losses_from_records(test_records)
+        rows: list[dict[str, Any]] = []
+        for alpha in alphas:
+            controller = select_threshold(
+                scores_calib, losses_calib, alpha=float(alpha), delta=delta,
+                grid_size=grid_size,
+            )
+            point = operating_point(scores_test, losses_test, controller.threshold,
+                                    alpha=float(alpha))
+            rows.append(
+                {
+                    "alpha": float(alpha),
+                    "threshold": controller.threshold,
+                    "calib_bound": controller.upper_bound,
+                    "coverage": point.coverage,
+                    "risk": point.risk,
+                    "n_answered": point.n_answered,
+                    "honoured": bool(
+                        point.n_answered == 0
+                        or (np.isfinite(point.risk) and point.risk <= float(alpha))
+                    ),
+                }
+            )
+        out["variants"][name] = {
+            "n_features": len(keep),
+            "auroc": auroc(scores_test, 1.0 - losses_test),
+            "aurc": aurc(scores_test, losses_test),
+            "operating_points": rows,
+        }
+    return out
+
+
 # --- shift ----------------------------------------------------------------
 
 

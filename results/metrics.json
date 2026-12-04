@@ -859,6 +859,100 @@
       }
     ]
   },
+  "ablation_features": {
+    "dropped": [
+      "ce_top1",
+      "ce_margin"
+    ],
+    "variants": {
+      "with_features": {
+        "n_features": 11,
+        "auroc": 0.8947035539790545,
+        "aurc": 0.34567844768569045,
+        "operating_points": [
+          {
+            "alpha": 0.1,
+            "threshold": null,
+            "calib_bound": 0.0,
+            "coverage": 0.0,
+            "risk": null,
+            "n_answered": 0,
+            "honoured": true
+          },
+          {
+            "alpha": 0.2,
+            "threshold": null,
+            "calib_bound": 0.0,
+            "coverage": 0.0,
+            "risk": null,
+            "n_answered": 0,
+            "honoured": true
+          },
+          {
+            "alpha": 0.25,
+            "threshold": 0.7474475243186838,
+            "calib_bound": 0.23581911757892318,
+            "coverage": 0.24888888888888888,
+            "risk": 0.16071428571428573,
+            "n_answered": 224,
+            "honoured": true
+          },
+          {
+            "alpha": 0.3,
+            "threshold": 0.6463678389188919,
+            "calib_bound": 0.2874558643894356,
+            "coverage": 0.3388888888888889,
+            "risk": 0.21311475409836064,
+            "n_answered": 305,
+            "honoured": true
+          }
+        ]
+      },
+      "without_features": {
+        "n_features": 9,
+        "auroc": 0.8889111426177061,
+        "aurc": 0.35099027825915363,
+        "operating_points": [
+          {
+            "alpha": 0.1,
+            "threshold": null,
+            "calib_bound": 0.0,
+            "coverage": 0.0,
+            "risk": null,
+            "n_answered": 0,
+            "honoured": true
+          },
+          {
+            "alpha": 0.2,
+            "threshold": null,
+            "calib_bound": 0.0,
+            "coverage": 0.0,
+            "risk": null,
+            "n_answered": 0,
+            "honoured": true
+          },
+          {
+            "alpha": 0.25,
+            "threshold": 0.7772019513962957,
+            "calib_bound": 0.23765388769927062,
+            "coverage": 0.19666666666666666,
+            "risk": 0.1638418079096045,
+            "n_answered": 177,
+            "honoured": true
+          },
+          {
+            "alpha": 0.3,
+            "threshold": 0.7079328763907711,
+            "calib_bound": 0.28817733343652413,
+            "coverage": 0.2922222222222222,
+            "risk": 0.18631178707224336,
+            "n_answered": 263,
+            "honoured": true
+          }
+        ]
+      }
+    }
+  },
   "ablation_reader_prob": [
     {
       "alpha": 0.1,

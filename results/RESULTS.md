@@ -62,6 +62,19 @@ Each row repeats calibration on 40 fresh disjoint draws and checks the measured 
 | 0.25 | reader_prob_only_ltt | 0.9987 | 0.3322 | 0.2140 | 0.7860 | yes |
 | 0.3 | reader_prob_only_ltt | 0.9953 | 0.3722 | 0.2299 | 0.7701 | yes |
 
+## Feature ablation: do the cross-encoder features pay for themselves?
+
+| variant | features | auroc | aurc | alpha | coverage | risk | honoured |
+|---|---|---|---|---|---|---|---|
+| with_features | 11 | 0.8947 | 0.3457 | 0.1000 | 0.0000 | nan | yes |
+| with_features | 11 | 0.8947 | 0.3457 | 0.2000 | 0.0000 | nan | yes |
+| with_features | 11 | 0.8947 | 0.3457 | 0.2500 | 0.2489 | 0.1607 | yes |
+| with_features | 11 | 0.8947 | 0.3457 | 0.3000 | 0.3389 | 0.2131 | yes |
+| without_features | 9 | 0.8889 | 0.3510 | 0.1000 | 0.0000 | nan | yes |
+| without_features | 9 | 0.8889 | 0.3510 | 0.2000 | 0.0000 | nan | yes |
+| without_features | 9 | 0.8889 | 0.3510 | 0.2500 | 0.1967 | 0.1638 | yes |
+| without_features | 9 | 0.8889 | 0.3510 | 0.3000 | 0.2922 | 0.1863 | yes |
+
 ## Conservativeness of the multiplicity correction (test pool)
 
 | correction | alpha | threshold | coverage | risk | honoured |

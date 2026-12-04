@@ -113,19 +113,25 @@ exact binomial bound; the evaluation protocol was fixed in
 
 ## Ablations and failure analysis
 
-**Score ablation — and a negative result I kept.** The eleven-feature stack does
-**not** beat the reader's own span probability across the risk–coverage curve:
-AURC 0.346 (stack) vs 0.332 (reader probability alone). At α = 0.30 the reader
-probability even commits more (36.2% vs 33.9%). At the tighter budget, α = 0.25,
-the stack commits more (24.9% at 16.1% risk) than the reader probability (14.7%
-at 10.6% risk), but both are inside the budget and the intervals overlap. On 900
-test questions, this experiment does not separate them.
+**Score ablation, in both directions.** Against the reader's own span
+probability the eleven-feature stack is *not* a better ranker across the curve —
+AURC 0.346 (stack) vs 0.332 (reader probability) — and at α = 0.30 the reader
+probability commits more (36.2%) at a higher realised error (22.7%). At the
+tighter budget the stack commits more (24.9% at 16.1%) than the reader
+probability (14.7% at 10.6%). The two are not separated by 900 questions.
 
-The cross-encoder earns its place in a narrower way: as a *standalone* selector
-it is a mediocre global ranker (AUROC 0.71) but a much purer one at the head of
-its ranking — 5.0% error in its top decile, against 11.1% for the stack. So the
-honest reading is "the extra features buy ordering at the top, not a better
-curve", and the report says exactly that instead of claiming a win.
+What *does* pay for itself is the cross-encoder. Refitting the same model
+without its two features and re-certifying gives:
+
+| confidence model | features | AUROC | AURC | coverage @ α=0.25 | coverage @ α=0.30 |
+|---|---|---|---|---|---|
+| with cross-encoder | 11 | 0.895 | 0.346 | **24.9%** (risk 16.1%) | **33.9%** (risk 21.3%) |
+| without | 9 | 0.889 | 0.351 | 19.7% (risk 16.4%) | 29.2% (risk 18.6%) |
+
+So the feature buys ~5 points of certified coverage at both budgets — and only
+inside the stack: as a standalone ranker it is weak (AUROC 0.715). That is the
+claim the report makes; the earlier "5% error in its top decile" reading did not
+survive being recomputed on the test pool, and it is gone.
 
 **Retrieval ablation** (400 test questions, no reader):
 
