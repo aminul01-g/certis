@@ -1,0 +1,9 @@
+CERTIS — dataset and results licences
+
+The code and documentation in this repository are licenced under the MIT
+Licence in the accompanying LICENSE file. The following non-code components
+carry their own licences:
+
+The SQuAD v2.0 dataset is distributed under CC BY-SA 4.0 and is not covered by
+this licence. Derived artifacts under results/ (metrics, curves, reports) are
+released under CC BY 4.0.
